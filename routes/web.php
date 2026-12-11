@@ -13,7 +13,6 @@ use App\Http\Controllers\CartController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\CheckoutController;
 
 
 Route::get('/', [FrontendController::class, 'index'])->name('home');
@@ -89,7 +88,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/cart/update-ingredients/{id}', [CartController::class, 'updateIngredients'])->name('cart.update.ingredients');
 });
 
-Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get('/my-orders', [OrderController::class, 'myOrders'])->name('orders.my')->middleware('auth');
 
 
