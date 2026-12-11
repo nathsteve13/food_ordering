@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Bus\PendingBatch;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -12,11 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('order_status', function (Blueprint $table) {
-            $table->enum('status_type', ['pending', 'proccessed', 'ready'])
-                ->default('pending')
-                ->change();
-        });
+        // Doctrine DBAL can't change enum columns, so use plain SQL on MySQL
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE order_status MODIFY status_type ENUM('pending', 'proccessed', 'ready') NOT NULL DEFAULT 'pending'");
+        }
     }
 
     /**
@@ -24,10 +23,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('order_status', function (Blueprint $table) {
-            $table->enum('status_type', ['pending', 'proccessed', 'ready'])
-                ->default(null)
-                ->change();
-        });
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE order_status MODIFY status_type ENUM('pending', 'proccessed', 'ready') NOT NULL");
+        }
     }
 };
