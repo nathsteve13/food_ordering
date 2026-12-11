@@ -18,7 +18,7 @@ use App\Http\Controllers\CheckoutController;
 
 Route::get('/', [FrontendController::class, 'index'])->name('home');
 
-Route::prefix('admin')->middleware(['auth'])->group(function () {
+Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/dashboard', [ReportController::class, 'index'])->name('admin.dashboard');
 
     Route::prefix('/food')->group(function () {
