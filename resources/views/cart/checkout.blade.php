@@ -50,7 +50,6 @@
 
                                 <input type="hidden" name="items[{{ $item->id }}][menu_id]" value="{{ $menu->id }}">
                                 <input type="hidden" name="items[{{ $item->id }}][quantity]" value="{{ $item->quantity }}">
-                                <input type="hidden" name="items[{{ $item->id }}][price]" value="{{ $item->menus_price }}">
                             </div>
                         </div>
                     </div>

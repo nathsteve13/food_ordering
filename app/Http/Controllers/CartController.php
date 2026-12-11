@@ -143,22 +143,24 @@ class CartController extends Controller
             'order_type' => 'required',
             'payment_type' => 'required',
             'items' => 'required|array|min:1',
-            'items.*.menu_id' => 'nullable',
+            'items.*.menu_id' => 'required|exists:menus,id',
             'items.*.portion' => 'required|string|max:50',
             'items.*.quantity' => 'required|integer|min:1',
-            'items.*.price' => 'required|numeric',
             'items.*.notes' => 'nullable|string|max:255',
-            'total' => 'required|numeric',
         ]);
+
+        // prices come from the database, not from the form
+        $menus = Menu::whereIn('id', collect($request->items)->pluck('menu_id'))->get()->keyBy('id');
+        $total = collect($request->items)->sum(fn ($item) => $menus[$item['menu_id']]->price * $item['quantity']);
 
         try {
             DB::beginTransaction();
 
             $transaction = Transaction::create([
                 'invoice_number' => Transaction::generateInvoiceNumber(),
-                'subtotal' => $request->total,
+                'subtotal' => $total,
                 'discount' => 0,
-                'total' => $request->total,
+                'total' => $total,
                 'order_type' => $request->order_type,
                 'payment_type' => $request->payment_type,
                 'users_id' => $userId,
@@ -166,13 +168,17 @@ class CartController extends Controller
 
 
             foreach ($request->items as $cartId => $item) {
-                $menu = Menu::findOrFail($item['menu_id']);
+                $menu = $menus[$item['menu_id']];
+                if ($menu->stock < $item['quantity']) {
+                    throw new \RuntimeException("Not enough stock for {$menu->name}");
+                }
+
                 $detailTransaction = DetailTransaction::create([
                     'transactions_invoice_number' => $transaction->invoice_number,
                     'menus_id' => $item['menu_id'],
                     'portion' => $item['portion'],
                     'quantity' => $item['quantity'],
-                    'total' => $item['price'] * $item['quantity'],
+                    'total' => $menu->price * $item['quantity'],
                     'notes' => $item['notes'] ?? null,
                 ]);
                 $menu->decrement('stock', $item['quantity']);
