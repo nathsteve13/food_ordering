@@ -82,7 +82,7 @@ class CartController extends Controller
             DB::commit();
             return redirect()->route('cart.index')->with('success', 'Item added to cart!');
         } catch (\Exception $e) {
-            dd($e->getMessage());
+            report($e);
             DB::rollBack();
             return redirect()->route('cart.index')->with('error', $e->getMessage());
         }
@@ -211,7 +211,7 @@ class CartController extends Controller
 
             return redirect()->route('cart.index')->with('success', 'Checkout successful!');
         } catch (\Exception $e) {
-            dd($e->getMessage());
+            report($e);
             DB::rollBack();
             return redirect()->route('cart.index')->with('error', 'Checkout failed: ' . $e->getMessage());
         }

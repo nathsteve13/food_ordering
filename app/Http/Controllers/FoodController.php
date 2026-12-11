@@ -105,7 +105,7 @@ class FoodController extends Controller
 
             return redirect()->route('admin.food.index')->with('success', 'Menu created successfully with images and ingredients.');
         } catch (\Exception $e) {
-            dd($e->getMessage());
+            report($e);
             DB::rollBack();
             return redirect()
                 ->back()

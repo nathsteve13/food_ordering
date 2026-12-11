@@ -57,22 +57,6 @@ class RegisterController extends Controller
         ]);
     }
 
-    /**
-     * Create a new user instance after a valid registration.
-     *
-     * @param  array  $data
-     * @return \App\Models\User
-     */
-    protected function create(array $data)
-    {
-        dd('t');
-        return User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-        ]);
-    }
-
     public function register(Request $request)
     {
         try {
@@ -100,7 +84,7 @@ class RegisterController extends Controller
 
             return redirect()->route('login')->with('success', 'Registration successful! Please login.');
         } catch (\Exception $e) {
-            dd($e->getMessage());
+            report($e);
             DB::rollBack();
             return redirect()->back()->with('error', 'Registration failed! Please try again.');
         }
